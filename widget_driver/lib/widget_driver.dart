@@ -1,6 +1,7 @@
 library widget_driver;
 
 export 'src/widget_driver.dart';
+export 'src/notify_widget_behavior.dart';
 export 'src/widget_driver_provider.dart';
 export 'src/drivable_widget.dart';
 export 'src/mock_driver_provider.dart';
