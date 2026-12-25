@@ -1,6 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:meta/meta.dart';
 
+import 'notify_widget_behavior.dart';
+import 'utils/notify_widget_scheduler.dart';
+
 /// The [WidgetDriver] is the thing which drives your widget.
 ///
 /// This is where you put all of your business logic that is specific to a given widget.
@@ -62,10 +65,21 @@ import 'package:meta/meta.dart';
 /// }
 /// ```
 abstract class WidgetDriver {
+  WidgetDriver({
+    NotifyWidgetBehavior notifyBehavior = const NotifyWidgetBehavior.immediate(),
+  }) : _defaultNotifyBehavior = notifyBehavior;
+
+  final NotifyWidgetBehavior _defaultNotifyBehavior;
+  final NotifyWidgetScheduler _notifyScheduler = NotifyWidgetScheduler();
   ValueNotifier<bool>? _widgetNotifier = ValueNotifier<bool>(true);
 
   @nonVirtual
-  void notifyWidget() {
+  void notifyWidget({NotifyWidgetBehavior? behavior}) {
+    final effectiveBehavior = behavior ?? _defaultNotifyBehavior;
+    _notifyScheduler.schedule(effectiveBehavior, _emitNotification);
+  }
+
+  void _emitNotification() {
     if (_widgetNotifier != null) {
       final value = _widgetNotifier!.value;
       _widgetNotifier?.value = !value;
@@ -74,6 +88,7 @@ abstract class WidgetDriver {
 
   @mustCallSuper
   void dispose() {
+    _notifyScheduler.dispose();
     _widgetNotifier?.dispose();
     _widgetNotifier = null;
   }
@@ -136,7 +151,7 @@ class TestDriver {
 
   void addListener(VoidCallback listener) {}
 
-  void notifyWidget() {}
+  void notifyWidget({NotifyWidgetBehavior? behavior}) {}
 
   void dispose() {}
 
