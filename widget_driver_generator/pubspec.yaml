@@ -10,7 +10,9 @@ platforms:
   windows:
 
 environment:
-  sdk: ">=3.4.0 <4.0.0"
+  sdk: ">=3.6.0 <4.0.0"
+
+resolution: workspace
 
 dependencies:
   build: ^4.0.0

@@ -1,0 +1,45 @@
+name: widget_driver_workspace
+publish_to: none
+
+environment:
+  sdk: ">=3.6.0 <4.0.0"
+
+workspace:
+  - widget_driver
+  - widget_driver/example
+  - widget_driver_annotation
+  - widget_driver_generator
+  - widget_driver_test
+
+dev_dependencies:
+  melos: ^7.0.0
+
+melos:
+  scripts:
+    analyze:
+      run: dart run melos exec --concurrency=1 -- "flutter analyze --no-pub --no-congratulate"
+      description: Run flutter analyze in all workspace packages.
+
+    format:
+      run: dart format -l 120 .
+      description: Format all Dart files in the workspace (line length 120).
+
+    format:check:
+      run: dart format -l 120 --output=none --set-exit-if-changed .
+      description: Verify formatting across the workspace.
+
+    test:dart:
+      run: dart run melos exec --concurrency=1 --no-flutter -- "dart test --coverage coverage"
+      description: Run dart tests in non-Flutter packages.
+
+    test:flutter:
+      run: dart run melos exec --concurrency=1 --flutter --ignore="example" -- "flutter test --coverage --no-pub --no-track-widget-creation"
+      description: Run flutter tests in Flutter library packages.
+
+    test:
+      run: dart run melos run test:dart && dart run melos run test:flutter
+      description: Run all package tests across the workspace.
+
+    build_runner:example:
+      run: dart run melos exec --concurrency=1 --scope="example" -- "dart run build_runner build --delete-conflicting-outputs"
+      description: Run build_runner code generation for the example app.

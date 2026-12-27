@@ -1,0 +1,5 @@
+analyzer:
+  exclude:
+    # dart:mirrors is disallowed by the analyzer in a shared Flutter Pub Workspace,
+    # even though this pure-Dart test helper runs fine under `dart test`.
+    - test/test_helpers/annotation_info_getter.dart

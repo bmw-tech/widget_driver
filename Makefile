@@ -4,23 +4,24 @@ publish: ## publish all projects to pub.dev
 	bash scripts/run-publish.sh
 
 example_run_build_runner: ## Generate code for the example app inside the widget_driver folder.
-	bash scripts/run-example-run-build-runner.sh
+	dart run melos run build_runner:example
 	make format
 
-clean:	## Clean all the cache and dependencies from dart modules.
-	bash scripts/run-clean.sh
+clean: ## Clean all the cache and dependencies from dart modules.
+	@if [ -f .dart_tool/package_config.json ]; then dart run melos clean; else bash scripts/run-clean.sh; fi
 
-install: ## Fetch all dependencies for all packages
-	bash scripts/run-install.sh
+install: ## Fetch all dependencies for all packages in the workspace
+	flutter pub get
 
 format: ## Format all Dart files in the project with the line length set to 120
-	dart format -l 120 .
+	dart run melos run format
 
-lint: ## Run flutter lint in all projects
-	bash scripts/run-flutter-lint.sh
+lint: ## Run flutter analyze and dart format check in all projects
+	dart run melos run analyze
+	dart run melos run format:check
 
 test: ## Run all tests in all projects
-	bash scripts/run-tests.sh
+	dart run melos run test
 
 build_ios: install ## Run the iOS build of the example app (located inside `widget_driver/example`) without deploying to any device
 	bash scripts/run-ios-build.sh

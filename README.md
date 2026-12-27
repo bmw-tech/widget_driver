@@ -66,23 +66,63 @@ So you're thinking about supporting us and contributing to the WidgetDriver pack
 
 The first step is to read our [contributing guide](CONTRIBUTING.md).
 
+### Monorepo setup (Pub Workspaces & Melos)
+
+This repository uses [Dart Pub Workspaces](https://dart.dev/tools/pub/workspaces) (requiring Dart SDK `>=3.6.0`) together with [Melos](https://melos.invertase.dev/) (configured in the root [`pubspec.yaml`](pubspec.yaml)) to manage all packages in a single workspace.
+
+Local cross-package dependencies (for example `widget_driver/example` depending on `widget_driver`, `widget_driver_test`, and `widget_driver_generator`) are resolved automatically without manual `path:` overrides. Melos is included as a workspace `dev_dependency`, so no global installation is required.
+
+#### Getting started
+
+From the repository root, install dependencies for all packages at once:
+
+```bash
+flutter pub get
+# or
+make install
+```
+
+#### Running Melos scripts
+
+You can run any workspace script defined in the root `pubspec.yaml` via `dart run melos run <script>`:
+
+```bash
+dart run melos run analyze               # Run flutter analyze in all workspace packages
+dart run melos run format                # Format all Dart files (line length 120)
+dart run melos run format:check          # Verify formatting across the workspace
+dart run melos run test                  # Run all Dart and Flutter package tests
+dart run melos run test:dart             # Run tests in pure-Dart packages only
+dart run melos run test:flutter          # Run tests in Flutter library packages only
+dart run melos run build_runner:example  # Run build_runner code generation for the example app
+```
+
+You can also inspect or run ad-hoc commands across packages:
+
+```bash
+dart run melos list                                         # List all workspace packages
+dart run melos clean                                        # Clean build/pub artifacts across packages
+dart run melos exec --scope="widget_driver" -- "flutter test" # Run a command in a specific package
+```
+
 ### Helpful commands
 
-`Makefile` file located in the repository root can give you an insight of all available targets which can help you in your development.
+`Makefile` file located in the repository root wraps the Melos scripts and build commands for convenience.
 
 Following `Makefile` targets are available in the project:
 
 ```bash
-all                         Run all steps including building the Android and iOS
-build                       Build the example Android and iOS apps from the widget_driver package
+all                         Run all steps including building the Android, iOS, macOS, and web
+build                       Build the example Android, iOS, macOS, and web apps from the widget_driver package
 build_android               Run the Android build of the example app (located inside `widget_driver/example`) without deploying to any device
 build_ios                   Run the iOS build of the example app (located inside `widget_driver/example`) without deploying to any device
+build_macos                 Run the macOS build of the example app (located inside `widget_driver/example`) without deploying to any device
+build_web                   Run the web build of the example app (located inside `widget_driver/example`) without deploying to any device
 clean                       Clean all the cache and dependencies from dart modules.
 example_run_build_runner    Generate code for the example app inside the widget_driver folder.
 format                      Format all Dart files in the project with the line length set to 120
 help                        Show all commands
-install                     Fetch all dependencies for all packages
-lint                        Run flutter lint in all projects
+install                     Fetch all dependencies for all packages in the workspace
+lint                        Run flutter analyze and dart format check in all projects
 publish                     publish all projects to pub.dev
 quality                     Run only linter and tests
 test                        Run all tests in all projects
